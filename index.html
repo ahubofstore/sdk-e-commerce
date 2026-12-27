@@ -19,6 +19,7 @@ body.ur{font-family:'Noto Nastaliq Urdu',Arial,sans-serif}
 button{font-family:inherit;cursor:pointer}
 input,select,textarea{font-family:inherit;font-size:15px;padding:10px;border:1px solid #ccc;border-radius:8px;width:100%}
 label{font-size:13px;color:var(--mut);display:block;margin:10px 0 4px}
+.passwrap{position:relative}.passwrap input{padding-right:48px}.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:20px;padding:6px;cursor:pointer;line-height:1}
 .err{color:var(--red);font-size:13px;margin-top:3px;display:none}
 .topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
 .topin{max-width:1400px;margin:auto;display:flex;align-items:center;gap:14px;padding:10px 16px}
@@ -160,6 +161,7 @@ function closeModal(){$('modal').style.display='none';$('searchbox').style.visib
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 function waClick(){window.open('https://wa.me/'+waTarget.num+'?text='+encodeURIComponent(waTarget.msg),'_blank')}
 function setOwnerWA(){waTarget={num:OWNER_WA,msg:'Assalam o Alaikum! I want information about SDK E-Commerce.'}}
+function togglePass(id,btn){const i=document.getElementById(id);if(i.type==='password'){i.type='text';btn.textContent='🙈'}else{i.type='password';btn.textContent='👁️'}i.focus()}
 function toggleLang(){lang=lang==='en'?'ur':'en';document.body.classList.toggle('ur',lang==='ur');
  document.documentElement.dir=lang==='ur'?'rtl':'ltr';document.documentElement.lang=lang;
  $('langBtn').textContent=lang==='en'?'اردو':'English';
@@ -427,7 +429,7 @@ function openLogin(role){if(user){openPanel();return}
 function renderAuth(){const b=$('authBox');if(!b)return;
  if(loginRole==='admin'){b.innerHTML=`
   <label>Admin Email</label><input id="aEmail" value="ahubofstore@gmail.com">
-  <label>Password</label><input id="aPass" type="password">
+  <label>Password</label><div class="passwrap"><input id="aPass" type="password"><button type="button" class="eye" onclick="togglePass('aPass',this)" aria-label="Show or hide password">👁️</button></div>
   <div class="err" id="aErr"></div>
   <button class="btn" onclick="adminLogin()">Login as Admin</button>
   <button class="btn2" onclick="forgotPass('aEmail')">Forgot Password?</button>
@@ -439,7 +441,7 @@ function renderAuth(){const b=$('authBox');if(!b)return;
 function sellerTab(t){$('tLogin').classList.toggle('sel',t==='login');$('tSignup').classList.toggle('sel',t==='signup');
  const b=$('sellerBox');
  if(t==='login'){b.innerHTML=`<label>Email</label><input id="sEmail">
-  <label>Password</label><input id="sPass" type="password"><div class="err" id="sErr"></div>
+  <label>Password</label><div class="passwrap"><input id="sPass" type="password"><button type="button" class="eye" onclick="togglePass('sPass',this)" aria-label="Show or hide password">👁️</button></div><div class="err" id="sErr"></div>
   <button class="btn" onclick="sellerLogin()">Login</button>
   <button class="btn2" onclick="forgotPass('sEmail')">Forgot Password?</button>`;return}
  b.innerHTML=`
@@ -452,7 +454,7 @@ function sellerTab(t){$('tLogin').classList.toggle('sel',t==='login');$('tSignup
   <label>Delivery Days</label><input id="suDays" value="2-4">
   <label>Return Policy</label><textarea id="suRet" rows="2" placeholder="Example: 7 days easy return"></textarea>
   <label>Email</label><input id="suEmail"><div class="err" id="e5">Please write a correct email</div>
-  <label>Password</label><input id="suPass" type="password"><div class="err" id="e6">Password must be at least 6 characters</div>
+  <label>Password</label><div class="passwrap"><input id="suPass" type="password"><button type="button" class="eye" onclick="togglePass('suPass',this)" aria-label="Show or hide password">👁️</button></div><div class="err" id="e6">Password must be at least 6 characters</div>
   <div class="err" id="suErr"></div>
   <button class="btn" id="suBtn" onclick="sellerSignup()">Register Shop</button>
   <p class="mut" style="margin-top:8px">After registration, admin will verify your shop. You can add products after approval.</p>`}
