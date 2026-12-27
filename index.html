@@ -61,7 +61,7 @@ footer{background:#fff;border-top:1px solid var(--line);padding:26px 16px;margin
 .wa{position:fixed;right:16px;bottom:86px;width:58px;height:58px;border-radius:50%;background:var(--green);border:none;box-shadow:0 6px 18px rgba(0,0,0,.3);z-index:80;display:flex;align-items:center;justify-content:center}
 .wa svg{width:32px;height:32px;fill:#fff}
 .bottomnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:none;z-index:70}
-.bottomnav button{flex:1;background:none;border:none;padding:9px 2px;font-size:12px}
+.bottomnav button{flex:1;background:none;border:none;padding:9px 2px;font-size:12px}.bottomnav button.sel{background:#212121;color:#fff;font-weight:bold}.panelhead{background:#212121;color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:12px}.panelhead .mut{color:#ddd}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:100;overflow:auto}
 .sheet{background:#fff;max-width:560px;margin:24px auto;border-radius:14px;padding:22px;position:relative}
 .sheet.wide{max-width:980px}
@@ -71,10 +71,10 @@ footer{background:#fff;border-top:1px solid var(--line);padding:26px 16px;margin
 .btn:disabled{background:#bbb}
 .role{display:flex;gap:12px;margin:14px 0}
 .role button{flex:1;padding:20px 8px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:17px;font-weight:bold}
-.role button.sel{border-color:var(--orange);background:#fff3ec}
+.role button.sel{border-color:#212121;background:#212121;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.35)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .tabs button{padding:9px 16px;border-radius:20px;border:1px solid var(--line);background:#fff}
-.tabs button.sel{background:var(--orange);color:#fff;border-color:var(--orange)}
+.tabs button.sel{background:#212121;color:#fff;border-color:#212121;font-weight:bold;box-shadow:0 3px 8px rgba(0,0,0,.35)}
 .row{display:flex;gap:10px}.row>*{flex:1}
 .tbl{width:100%;border-collapse:collapse;font-size:14px}
 .tbl td,.tbl th{border-bottom:1px solid var(--line);padding:9px 6px;text-align:left;vertical-align:top}
@@ -192,7 +192,9 @@ function card(p){const off=p.oldPrice>p.price?Math.round((1-p.price/p.oldPrice)*
 function promo(){return `<div class="promo"><b>Need a Website, Logo or Digital Marketing?</b>
  <div>Graphic Designing · Website Development · MS Office · YouTube Automation · Digital Marketing</div>
  <button onclick="window.open('https://wa.me/${OWNER_WA}?text=${encodeURIComponent('Assalam o Alaikum! I need your services.')}','_blank')">WhatsApp: 0370 8793459</button></div>`}
-async function goHome(){setOwnerWA();await loadAll();
+async function markNav(i){document.querySelectorAll('.bottomnav button').forEach((b,j)=>b.classList.toggle('sel',i===j))}
+function goHome(){markNav(0);goHomeMain()}
+async function goHomeMain(){setOwnerWA();await loadAll();
  const sale=products.filter(p=>p.oldPrice>p.price);
  $('main').innerHTML=`
  <div class="hero"><h1>${esc(settings.bannerTitle)}</h1><p>${esc(settings.bannerText)}</p>
@@ -206,7 +208,7 @@ async function goHome(){setOwnerWA();await loadAll();
  <button class="btn" style="max-width:320px" onclick="openLogin('seller')">Register Your Shop</button></div>`}
  ${promo()}`;
  window.scrollTo(0,0)}
-function showCats(){goHome().then(()=>$('catGrid')?.scrollIntoView({behavior:'smooth'}))}
+function showCats(){markNav(1);goHomeMain().then(()=>$('catGrid')?.scrollIntoView({behavior:'smooth'}))}
 function showCategory(c){setOwnerWA();const list=products.filter(p=>p.category===c);
  $('main').innerHTML=`<h2 class="sec">${esc(c)}</h2>${list.length?`<div class="grid">${list.map(card).join('')}</div>`:
  `<div class="empty">No products in this category yet.<br>Sellers, add your products here.</div>`}${promo()}`;window.scrollTo(0,0)}
@@ -310,7 +312,7 @@ function cartTotals(coupon){let sub=0;const perShop={};
  let del=0;Object.keys(perShop).forEach(id=>del+=Number(shops[id]?.deliveryCharge||0));
  let disc=0;if(coupon)disc=coupon.type==='percent'?Math.round(sub*coupon.value/100):Number(coupon.value);
  return{sub,del,disc,total:sub+del-disc}}
-function openCart(){if(!cart.length){openModal('<h3>Your Cart</h3><div class="empty" style="margin-top:14px">Cart is empty.</div>');return}
+function openCart(){markNav(2);if(!cart.length){openModal('<h3>Your Cart</h3><div class="empty" style="margin-top:14px">Cart is empty.</div>');return}
  const t=cartTotals(window._coupon);
  openModal(`<h3>Your Cart</h3>${cart.map((c,i)=>`<div style="display:flex;gap:12px;border-bottom:1px solid var(--line);padding:10px 0">
  <img src="${esc(c.image)}" style="width:64px;height:64px;object-fit:cover;border-radius:8px">
@@ -418,7 +420,7 @@ function compress(file){return new Promise(res=>{const img=new Image();
 
 // ---------- login / panels ----------
 let loginRole='seller';
-function openLogin(role){if(user){openPanel();return}
+function openLogin(role){markNav(3);if(user){openPanel();return}
  loginRole=role||'seller';
  openModal(`<h3 style="text-align:center">Who are you?</h3>
  <div class="role">
@@ -506,7 +508,7 @@ async function openPanel(){if(!user){openLogin();return}
 async function sellerPanel(tab){await loadAll();
  const tabs=[['products','My Products'],['add','Add Product'],['orders','Orders'],['coupons','Coupons'],
   ['questions','Questions'],['earnings','Earnings'],['settings','Shop Settings']];
- openModal(`<h3>🏪 ${esc(myShop.name)} <span class="pill p-approved">Approved</span></h3>
+ openModal(`<div class="panelhead"><h3>🏪 Shop Owner Panel</h3><p class="mut">${esc(myShop.name)} · ${esc(user.email)} · Approved</p></div>
  <div class="tabs">${tabs.map(t=>`<button class="${tab===t[0]?'sel':''}" onclick="sellerPanel('${t[0]}')">${t[1]}</button>`).join('')}
  <button onclick="sessionStorage.removeItem('panelRole');auth.signOut();closeModal();goHome()">Logout</button></div><div id="panelBox">Loading…</div>`,true);
  const box=$('panelBox');
@@ -620,7 +622,7 @@ async function saveShopSettings(){const v=x=>$(x).value.trim();
 // ---------- admin panel ----------
 async function adminPanel(tab){tab=tab||'shops';await loadAll();
  const tabs=[['shops','Shops'],['products','Products'],['orders','Orders'],['reports','Reports'],['settings','Settings']];
- openModal(`<h3>👑 Admin Panel</h3><p class="mut">${esc(user.email)}</p>
+ openModal(`<div class="panelhead"><h3>👑 Admin Panel</h3><p class="mut">${esc(user.email)}</p></div>
  <div class="tabs">${tabs.map(t=>`<button class="${tab===t[0]?'sel':''}" onclick="adminPanel('${t[0]}')">${t[1]}</button>`).join('')}
  <button onclick="sessionStorage.removeItem('panelRole');auth.signOut();closeModal();goHome()">Logout</button></div><div id="panelBox">Loading…</div>`,true);
  const box=$('panelBox');
