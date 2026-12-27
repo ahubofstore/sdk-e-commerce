@@ -465,9 +465,9 @@ async function forgotPass(id){const email=$(id).value.trim();
 async function adminLogin(){const email=$('aEmail').value.trim().toLowerCase(),pass=$('aPass').value;
  const e=$('aErr');
  if(!ADMINS.includes(email)){e.textContent='This email is not an admin email.';e.style.display='block';return}
- try{await auth.signInWithEmailAndPassword(email,pass);closeModal();openPanel()}
+ try{await auth.signInWithEmailAndPassword(email,pass);sessionStorage.setItem('panelRole','admin');closeModal();openPanel()}
  catch(err){e.textContent='Wrong email or password. First time? Sign up as Shop Owner with this Gmail, then login as Admin.';e.style.display='block'}}
-async function sellerLogin(){try{await auth.signInWithEmailAndPassword($('sEmail').value.trim(),$('sPass').value);
+async function sellerLogin(){try{await auth.signInWithEmailAndPassword($('sEmail').value.trim(),$('sPass').value);sessionStorage.setItem('panelRole','seller');
  closeModal();openPanel()}catch(err){const e=$('sErr');e.textContent='Wrong email or password.';e.style.display='block'}}
 async function sellerSignup(){const v=id=>$(id).value.trim();let ok=true;
  const chk=(id,good)=>{$(id).style.display=good?'none':'block';if(!good)ok=false};
@@ -480,7 +480,7 @@ async function sellerSignup(){const v=id=>$(id).value.trim();let ok=true;
    name:v('suShop'),category:v('suCat'),whatsapp:v('suWa'),city:v('suCity'),
    deliveryCharge:Number(v('suDel'))||0,deliveryDays:v('suDays'),returnPolicy:v('suRet'),
    status:'pending',createdAt:Date.now()});
-  closeModal();openPanel();
+  sessionStorage.setItem('panelRole','seller');closeModal();openPanel();
  }catch(err){const e=$('suErr');e.style.display='block';
   e.textContent=err.code==='auth/email-already-in-use'?'This email already has an account. Please login.':'Sign up failed. Please check details and try again.';
   $('suBtn').disabled=false}}
@@ -489,18 +489,18 @@ auth.onAuthStateChanged(async u=>{user=u;
  if(u){const d=await db.collection('shops').doc(u.uid).get();myShop=d.exists?{id:d.id,...d.data()}:null}
  else myShop=null});
 async function openPanel(){if(!user){openLogin();return}
- if(ADMINS.includes((user.email||'').toLowerCase()))return adminPanel();
+ if(sessionStorage.getItem('panelRole')==='admin'&&ADMINS.includes((user.email||'').toLowerCase()))return adminPanel();
  const d=await db.collection('shops').doc(user.uid).get();
  if(!d.exists){openModal(`<h3>No Shop Found</h3><p class="mut">This account has no shop. Please register your shop.</p>
-  <button class="btn" onclick="auth.signOut();openLogin('seller')">Register Shop</button>`);return}
+  <button class="btn" onclick="sessionStorage.removeItem('panelRole');auth.signOut();openLogin('seller')">Register Shop</button>`);return}
  myShop={id:d.id,...d.data()};
  if(myShop.status==='pending'){openModal(`<div style="text-align:center"><div style="font-size:48px">⏳</div>
   <h3>Shop Verification Pending</h3><p class="mut">Admin will verify <b>${esc(myShop.name)}</b> soon.
   After approval you can add products and receive orders.</p>
-  <button class="btn2" onclick="auth.signOut();closeModal();goHome()">Logout</button></div>`);return}
+  <button class="btn2" onclick="sessionStorage.removeItem('panelRole');auth.signOut();closeModal();goHome()">Logout</button></div>`);return}
  if(myShop.status!=='approved'){openModal(`<h3>Shop ${esc(myShop.status)}</h3>
   <p class="mut">Your shop is ${esc(myShop.status)}. Contact admin on WhatsApp 0370 8793459.</p>
-  <button class="btn2" onclick="auth.signOut();closeModal();goHome()">Logout</button>`);return}
+  <button class="btn2" onclick="sessionStorage.removeItem('panelRole');auth.signOut();closeModal();goHome()">Logout</button>`);return}
  sellerPanel('products')}
 // ---------- seller panel ----------
 async function sellerPanel(tab){await loadAll();
@@ -508,7 +508,7 @@ async function sellerPanel(tab){await loadAll();
   ['questions','Questions'],['earnings','Earnings'],['settings','Shop Settings']];
  openModal(`<h3>🏪 ${esc(myShop.name)} <span class="pill p-approved">Approved</span></h3>
  <div class="tabs">${tabs.map(t=>`<button class="${tab===t[0]?'sel':''}" onclick="sellerPanel('${t[0]}')">${t[1]}</button>`).join('')}
- <button onclick="auth.signOut();closeModal();goHome()">Logout</button></div><div id="panelBox">Loading…</div>`,true);
+ <button onclick="sessionStorage.removeItem('panelRole');auth.signOut();closeModal();goHome()">Logout</button></div><div id="panelBox">Loading…</div>`,true);
  const box=$('panelBox');
  if(tab==='products'){const mine=products.filter(p=>p.shopId===myShop.id);
   box.innerHTML=mine.length?`<table class="tbl"><tr><th>Product</th><th>Price</th><th>Stock</th><th>Sold</th><th></th></tr>
@@ -622,7 +622,7 @@ async function adminPanel(tab){tab=tab||'shops';await loadAll();
  const tabs=[['shops','Shops'],['products','Products'],['orders','Orders'],['reports','Reports'],['settings','Settings']];
  openModal(`<h3>👑 Admin Panel</h3><p class="mut">${esc(user.email)}</p>
  <div class="tabs">${tabs.map(t=>`<button class="${tab===t[0]?'sel':''}" onclick="adminPanel('${t[0]}')">${t[1]}</button>`).join('')}
- <button onclick="auth.signOut();closeModal();goHome()">Logout</button></div><div id="panelBox">Loading…</div>`,true);
+ <button onclick="sessionStorage.removeItem('panelRole');auth.signOut();closeModal();goHome()">Logout</button></div><div id="panelBox">Loading…</div>`,true);
  const box=$('panelBox');
  if(tab==='shops'){const snap=await db.collection('shops').get();
   const list=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
